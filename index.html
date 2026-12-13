@@ -1,575 +1,1761 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
-    />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Gabriella, quer casar comigo?</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        --bg: #f8f1ee;
-        --bg-strong: #f0e4dc;
-        --rose-1: #f5d8dd;
-        --rose-2: #e8a8b5;
-        --rose-3: #d67c96;
-        --rose-4: #b75a74;
-        --champagne: #f4ead7;
-        --beige: #efe2d7;
-        --gold: #dcb77d;
-        --gold-soft: #f3d9a4;
-        --text: #382d2d;
-        --text-soft: #5c4f4d;
-        --white: #fffdfb;
-        --shadow: rgba(126, 70, 92, 0.14);
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pra Gabbie" />
+  <meta name="theme-color" content="#0d0b1e" />
+  <title>Missão Especial: Gabbie ✨</title>
+
+  <style>
+    :root {
+      --bg-top: #0d0b1e;
+      --bg-bottom: #1b153a;
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-bg-strong: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.24);
+      --text-primary: #f7f5ff;
+      --text-secondary: rgba(247, 245, 255, 0.72);
+      --text-muted: rgba(247, 245, 255, 0.5);
+      --accent-pink: #ff6b9d;
+      --accent-purple: #9d7bff;
+      --accent-gold: #ffd166;
+      --accent-mint: #4ade80;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background-color: var(--bg-top);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Fundo OLED profundo com brilho sutil */
+    .app-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(157, 123, 255, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 78%, rgba(255, 107, 157, 0.18) 0%, transparent 48%),
+        linear-gradient(165deg, var(--bg-top) 0%, #130f2b 48%, var(--bg-bottom) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Canvas de partículas de fundo e confetes */
+    #ambient-canvas,
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #ambient-canvas {
+      z-index: 1;
+    }
+
+    #confetti-canvas {
+      z-index: 50;
+    }
+
+    /* Shell principal respeitando Dynamic Island e Home Indicator */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding-top: calc(max(12px, var(--safe-top)) + 4px);
+      padding-bottom: calc(max(16px, var(--safe-bottom)) + 4px);
+      padding-left: calc(max(18px, var(--safe-left)));
+      padding-right: calc(max(18px, var(--safe-right)));
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior discreta */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 40px;
+      flex-shrink: 0;
+      margin-bottom: 8px;
+    }
+
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1);
+      transition: transform 0.35s var(--ease-spring), background-color 0.35s ease, opacity 0.35s ease;
+    }
+
+    .step-dot.active {
+      background: var(--accent-pink);
+      transform: scale(1.45);
+      box-shadow: 0 0 10px rgba(255, 107, 157, 0.65);
+    }
+
+    .step-dot.done {
+      background: rgba(255, 255, 255, 0.68);
+    }
+
+    .sound-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-apple), background-color 0.2s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    .sound-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sound-btn.muted {
+      color: var(--text-muted);
+    }
+
+    /* Container das etapas */
+    .stages-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0) scale(0.97);
+      transition:
+        opacity 0.45s var(--ease-apple),
+        transform 0.48s var(--ease-apple);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .stage::-webkit-scrollbar {
+      display: none;
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .stage.exit-up {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, -18px, 0) scale(0.97);
+    }
+
+    /* Glass Card padrão */
+    .glass-card {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 107, 157, 0.14);
+      border: 1px solid rgba(255, 107, 157, 0.3);
+      color: #ffb8d0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.4); opacity: 1; }
+    }
+
+    h1, h2 {
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--text-primary);
+    }
+
+    .hero-title {
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+
+    .hero-sub {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .hero-note-emoji {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Botões principais táteis */
+    .btn {
+      position: relative;
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition:
+        transform 0.18s var(--ease-apple),
+        opacity 0.25s ease,
+        box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b9d 0%, #c86dd7 55%, #8b6eff 100%);
+      color: #ffffff;
+      box-shadow:
+        0 10px 28px rgba(255, 107, 157, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #25d366 0%, #16b853 100%);
+      color: #ffffff;
+      box-shadow:
+        0 12px 30px rgba(37, 211, 102, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* ================= ETAPA 2: MINIGAME ================= */
+    .stage-game {
+      justify-content: space-between;
+      padding: 4px 0 8px;
+    }
+
+    .game-header {
+      padding: 16px 18px;
+      border-radius: 22px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .game-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-size: 16px;
+      font-weight: 650;
+      color: var(--text-primary);
+    }
+
+    .game-percent {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-pink);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff6b9d, #ffd166, #6ef3a5);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.42s var(--ease-spring);
+      will-change: transform;
+    }
+
+    .game-hint {
+      margin-top: 9px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .game-arena {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(157, 123, 255, 0.08);
+    }
+
+    .arena-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+      opacity: 0.48;
+      transition: opacity 0.35s ease;
+    }
+
+    .arena-watermark span {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .arena-watermark p {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 210px;
+      line-height: 1.4;
+    }
+
+    /* Nuvem / Mancada clicável */
+    .cloud-target {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 72px;
+      height: 72px;
+      margin-left: -36px;
+      margin-top: -36px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+      will-change: transform, opacity;
+      transition: opacity 0.22s ease;
+    }
+
+    .cloud-target:active {
+      filter: brightness(1.15);
+    }
+
+    .cloud-icon {
+      font-size: 30px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .cloud-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 3px;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    /* Partículas do estouro */
+    .pop-particle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-size: 18px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: pop-burst 0.75s var(--ease-apple) forwards;
+    }
+
+    @keyframes pop-burst {
+      0% {
+        opacity: 1;
+        transform: translate3d(var(--sx), var(--sy), 0) scale(0.5) rotate(0deg);
       }
-
-      * {
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-        -webkit-touch-callout: none;
-        user-select: none;
+      55% {
+        opacity: 1;
       }
-
-      html,
-      body {
-        margin: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: linear-gradient(135deg, var(--bg) 0%, var(--bg-strong) 100%);
-        color: var(--text);
-        font-family: "Inter", sans-serif;
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--ex), var(--ey), 0) scale(1.25) rotate(var(--rot));
       }
+    }
 
-      body {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    /* Balão flutuante autodepreciativo */
+    .float-toast {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: 220px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(23, 18, 48, 0.92);
+      border: 1px solid rgba(255, 107, 157, 0.45);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      z-index: 20;
+      will-change: transform, opacity;
+      animation: toast-rise 1.25s var(--ease-apple) forwards;
+    }
+
+    @keyframes toast-rise {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--tx), calc(var(--ty) + 10px), 0) scale(0.82);
       }
-
-      .app {
-        position: relative;
-        width: min(100%, 393px);
-        height: min(100vh - 24px, 852px);
-        max-height: 852px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 18px 18px 24px;
-        border-radius: 32px;
-        background: rgba(255, 255, 255, 0.62);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        box-shadow: 0 20px 60px var(--shadow);
-        overflow: hidden;
+      18% {
+        opacity: 1;
+        transform: translate3d(var(--tx), var(--ty), 0) scale(1);
       }
-
-      .bg-orb,
-      .bg-orb-2,
-      .bg-orb-3 {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(12px);
-        opacity: 0.65;
-        pointer-events: none;
+      78% {
+        opacity: 1;
+        transform: translate3d(var(--tx), calc(var(--ty) - 26px), 0) scale(1);
       }
-
-      .bg-orb {
-        width: 180px;
-        height: 180px;
-        background: rgba(233, 173, 188, 0.4);
-        top: -40px;
-        right: -30px;
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--tx), calc(var(--ty) - 42px), 0) scale(0.95);
       }
+    }
 
-      .bg-orb-2 {
-        width: 220px;
-        height: 220px;
-        background: rgba(244, 214, 173, 0.45);
-        bottom: -60px;
-        left: -50px;
-      }
+    /* ================= ETAPA 3: PEDIDO REAL & VALES ================= */
+    .stage-apology {
+      justify-content: flex-start;
+      padding-top: 4px;
+      padding-bottom: 10px;
+      gap: 14px;
+    }
 
-      .bg-orb-3 {
-        width: 140px;
-        height: 140px;
-        background: rgba(255, 255, 255, 0.5);
-        top: 200px;
-        left: 50%;
-        transform: translateX(-50%);
-      }
+    .apology-card {
+      padding: 20px 18px;
+      border-radius: 24px;
+    }
 
-      .content {
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-      }
+    .apology-card h2 {
+      font-size: 21px;
+      margin-bottom: 10px;
+    }
 
-      .eyebrow {
-        margin: 0;
-        font-size: 11px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--text-soft);
-        font-weight: 700;
-      }
+    .apology-text {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--text-secondary);
+    }
 
-      .title {
-        margin: 12px 0 0;
-        font-family: "Cormorant Garamond", serif;
-        font-size: clamp(2.2rem, 7vw, 3.5rem);
-        font-weight: 600;
-        line-height: 0.98;
-        letter-spacing: -0.04em;
-        color: var(--rose-4);
-      }
+    .apology-text strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
 
-      .headline {
-        margin: 18px 0 10px;
-        font-size: 1.05rem;
-        line-height: 1.7;
-        color: var(--text-soft);
-        font-weight: 500;
-        max-width: 290px;
-      }
+    .carousel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-      .quote-box {
-        width: 100%;
-        padding: 16px 16px 14px;
-        border-radius: 24px;
-        background: rgba(255, 255, 255, 0.38);
-        border: 1px solid rgba(183, 92, 116, 0.08);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-      }
+    .carousel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
 
-      .quote-box p {
-        margin: 0;
-        line-height: 1.7;
-        font-size: 0.96rem;
-        color: var(--text);
-      }
+    .carousel-title {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
 
-      .question-wrap {
-        margin-top: 18px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-      }
+    .carousel-hint {
+      font-size: 11.5px;
+      color: var(--accent-pink);
+      font-weight: 500;
+    }
 
-      .heart {
-        font-size: 2.8rem;
-        animation: pulse 1.5s ease-in-out infinite;
-      }
+    .vouchers-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      padding: 4px 2px 8px;
+      scrollbar-width: none;
+    }
 
-      @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.18); }
-      }
+    .vouchers-track::-webkit-scrollbar {
+      display: none;
+    }
 
-      .question {
-        margin: 0;
-        font-family: "Cormorant Garamond", serif;
-        font-size: clamp(2rem, 7vw, 3rem);
-        line-height: 1.1;
-        font-weight: 600;
-        color: var(--rose-4);
-        letter-spacing: -0.02em;
-        animation: glow 2s ease-in-out infinite;
-      }
+    .voucher-card {
+      position: relative;
+      flex: 0 0 82%;
+      scroll-snap-align: center;
+      border-radius: 22px;
+      padding: 18px 16px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      overflow: hidden;
+      transition:
+        transform 0.35s var(--ease-spring),
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+      will-change: transform;
+    }
 
-      @keyframes glow {
-        0%, 100% { text-shadow: 0 0 0 rgba(183, 92, 116, 0); }
-        50% { text-shadow: 0 0 18px rgba(183, 92, 116, 0.18); }
-      }
+    .voucher-card:active {
+      transform: scale(0.96);
+    }
 
-      .cta-row {
-        position: relative;
-        width: 100%;
-        min-height: 90px;
-        margin-top: 22px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-      }
+    .voucher-card.redeemed {
+      border-color: rgba(74, 222, 128, 0.55);
+      background: linear-gradient(155deg, rgba(74, 222, 128, 0.15), rgba(157, 123, 255, 0.1));
+      box-shadow: 0 12px 28px rgba(74, 222, 128, 0.18);
+      transform: translate3d(0, -2px, 0);
+    }
 
-      .btn {
-        appearance: none;
-        border: none;
-        min-width: 132px;
-        height: 52px;
-        border-radius: 999px;
-        padding: 0 26px;
-        font-size: 1rem;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        cursor: pointer;
-        transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-        -webkit-user-select: none;
-        user-select: none;
-      }
+    /* Brilho diagonal ao resgatar */
+    .voucher-card::after {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 45%;
+      height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: rotate(25deg) translate3d(-140%, 0, 0);
+      pointer-events: none;
+      transition: transform 0.7s var(--ease-apple);
+    }
 
-      .btn:active {
-        transform: scale(0.97);
-      }
+    .voucher-card.redeemed::after {
+      transform: rotate(25deg) translate3d(380%, 0, 0);
+    }
 
-      .btn-yes {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, var(--rose-3), var(--rose-4));
-        color: #fff;
-        box-shadow: 0 16px 28px rgba(183, 92, 116, 0.3);
-        animation: yesGlow 2.2s ease-in-out infinite;
-      }
+    .voucher-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
 
-      @keyframes yesGlow {
-        0%, 100% { box-shadow: 0 16px 28px rgba(183, 92, 116, 0.28); }
-        50% { box-shadow: 0 18px 32px rgba(183, 92, 116, 0.42); }
-      }
+    .voucher-emoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
 
-      .btn-no {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        background: rgba(243, 217, 164, 0.26);
-        color: var(--text);
-        border: 1px solid rgba(220, 183, 125, 0.55);
-        box-shadow: 0 8px 18px rgba(153, 118, 74, 0.12);
-      }
+    .voucher-stamp {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      transition: transform 0.35s var(--ease-spring), background-color 0.25s ease, color 0.25s ease;
+    }
 
-      .result {
-        position: relative;
-        z-index: 3;
-        display: none;
-        width: 100%;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 8px 0;
-        animation: fadeIn 0.7s ease;
-      }
+    .voucher-card.redeemed .voucher-stamp {
+      background: rgba(74, 222, 128, 0.22);
+      border-color: rgba(74, 222, 128, 0.6);
+      color: #86efac;
+      transform: scale(1.05);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.35);
+    }
 
-      .result.show {
-        display: flex;
-      }
+    .voucher-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
 
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(16px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
+    .voucher-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
 
-      .result-emoji {
-        font-size: 3.2rem;
-        animation: bounce 1.1s ease-in-out infinite;
-      }
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
 
-      @keyframes bounce {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-10px); }
-      }
+    .c-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: transform 0.3s var(--ease-apple), background-color 0.3s ease;
+    }
 
-      .result-title {
-        margin: 14px 0 8px;
-        font-family: "Cormorant Garamond", serif;
-        font-size: clamp(2.1rem, 8vw, 2.9rem);
-        line-height: 1;
-        color: var(--rose-4);
-      }
+    .c-dot.active {
+      background: var(--text-primary);
+      transform: scale(1.35);
+    }
 
-      .result-text {
-        margin: 0;
-        max-width: 300px;
-        font-size: 0.96rem;
-        line-height: 1.7;
-        color: var(--text-soft);
-      }
+    /* ================= ETAPA 4: VEREDITO FINAL ================= */
+    .final-card {
+      text-align: center;
+      padding: 28px 20px;
+    }
 
-      .whatsapp {
-        margin-top: 18px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        background: linear-gradient(135deg, #2bd66e 0%, #1eaf59 100%);
-        color: white;
-        box-shadow: 0 14px 28px rgba(33, 171, 89, 0.25);
-      }
+    .final-emoji {
+      font-size: 46px;
+      margin-bottom: 12px;
+      display: inline-block;
+      transition: transform 0.45s var(--ease-spring);
+    }
 
-      .floating {
-        position: fixed;
-        z-index: 50;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.66);
-        color: var(--rose-4);
-        box-shadow: 0 10px 22px rgba(126, 70, 92, 0.1);
-        border: 1px solid rgba(183, 92, 116, 0.08);
-        font-size: 0.8rem;
-        font-weight: 700;
-        transform: translate(-50%, 0);
-        animation: floatUp 1.7s ease-out forwards;
-        pointer-events: none;
-      }
+    .final-question {
+      font-size: 25px;
+      margin-bottom: 10px;
+    }
 
-      @keyframes floatUp {
-        0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-        100% { opacity: 0; transform: translate(-50%, -46px) scale(0.92); }
-      }
+    .final-sub {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 24px;
+      min-height: 42px;
+    }
 
-      canvas {
-        position: fixed;
-        inset: 0;
-        z-index: 60;
-        pointer-events: none;
-      }
+    .decision-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
 
-      @media (max-height: 700px) {
-        .app {
-          height: calc(100vh - 18px);
-        }
-        .headline {
-          margin-top: 14px;
-        }
-        .question-wrap {
-          margin-top: 14px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="app">
-      <div class="bg-orb"></div>
-      <div class="bg-orb-2"></div>
-      <div class="bg-orb-3"></div>
+    #btn-yes {
+      z-index: 3;
+      transition:
+        transform 0.42s var(--ease-spring),
+        box-shadow 0.3s ease,
+        padding 0.35s var(--ease-apple);
+    }
 
-      <div class="content" id="contentBlock">
-        <p class="eyebrow">Para a minha princesa</p>
-        <h1 class="title">Gabriella <br />Pacheco Bontempo</h1>
+    #btn-no {
+      z-index: 2;
+      transition:
+        transform 0.35s var(--ease-spring),
+        opacity 0.35s ease;
+    }
 
-        <p class="headline">
-          Há algo em você que transforma cada segundo em lembrança bonita.
-          Você é meu amor, meu porto, meu futuro e a pessoa que quero ao meu lado por toda a vida.
-        </p>
+    #btn-no.vanished {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.4);
+      height: 0;
+      padding: 0;
+      margin: 0;
+      border-width: 0;
+      overflow: hidden;
+    }
 
-        <div class="quote-box">
-          <p>
-            “Com você, a vida parece mais leve, mais bonita e mais cheia de sentido.
-            E mesmo sem saber o amanhã, eu quero viver cada sonho ao seu lado.”
+    /* Tela final de celebração */
+    .celebration-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fade-pop 0.55s var(--ease-spring) forwards;
+    }
+
+    .celebration-view.visible {
+      display: flex;
+    }
+
+    @keyframes fade-pop {
+      0% { opacity: 0; transform: scale(0.92) translate3d(0, 14px, 0); }
+      100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+    }
+
+    .redeemed-summary {
+      width: 100%;
+      margin: 16px 0 22px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+    }
+
+    .redeemed-summary-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .redeemed-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-bg" aria-hidden="true"></div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- Top bar discreta com indicador de etapas e botão de áudio -->
+    <header class="top-bar">
+      <div class="step-pills" aria-label="Progresso das etapas">
+        <span class="step-dot active" data-step-dot="1"></span>
+        <span class="step-dot" data-step-dot="2"></span>
+        <span class="step-dot" data-step-dot="3"></span>
+        <span class="step-dot" data-step-dot="4"></span>
+      </div>
+
+      <button
+        id="sound-toggle"
+        class="sound-btn"
+        type="button"
+        aria-label="Silenciar ou ativar sons"
+        title="Som"
+      >
+        <svg id="icon-sound-on" viewBox="0 0 24 24">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <div class="stages-wrapper">
+      <!-- ETAPA 1: ABERTURA ("MODO SINCERIDADE") -->
+      <section class="stage active" id="stage-1" aria-label="Abertura">
+        <div class="glass-card">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            <span>Modo Sinceridade • Ativado</span>
+          </div>
+
+          <h1 class="hero-title">Ei, Gabbie... tenho uma missão rápida pra você 👀</h1>
+
+          <p class="hero-sub">
+            A gente começou nas nossas <strong>"Bodas de Intenções"</strong>, né? Mas hoje eu sei que só intenção não chega perto do que você merece. Eu errei feio com você, machuquei sua confiança e fiz esse cantinho pra assumir minha culpa de frente — sem desculpinhas.
           </p>
+
+          <div class="hero-note">
+            <span class="hero-note-emoji">💍</span>
+            <span>Status: evoluindo de "Bodas de Intenções" para algo muito mais real.</span>
+          </div>
+
+          <button class="btn btn-primary" id="btn-start" type="button">
+            Iniciar Diagnóstico da Minha Culpa
+          </button>
+        </div>
+      </section>
+
+      <!-- ETAPA 2: MINIGAME INTERATIVO -->
+      <section class="stage stage-game" id="stage-2" aria-label="Minigame de Desculpas">
+        <div class="glass-card game-header">
+          <div class="game-title-row">
+            <span class="game-title">Nível de Boa Vontade da Gabbie</span>
+            <span class="game-percent" id="game-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="game-hint" id="game-hint">Toque nas nuvens de mancada para transformá-las em pontos ✨</p>
         </div>
 
-        <div class="question-wrap">
-          <div class="heart">💖</div>
-          <p class="question">Você aceita se casar comigo?</p>
+        <div class="game-arena" id="game-arena">
+          <div class="arena-watermark" id="arena-watermark">
+            <span>🌩️ ➔ 💖</span>
+            <p>Estoure as nuvens flutuando por aqui</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ETAPA 3: O PEDIDO REAL & CARTÕES DE VALE-DESCULPAS -->
+      <section class="stage stage-apology" id="stage-3" aria-label="Pedido de Desculpas e Vales">
+        <div class="glass-card apology-card">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            <span>Evolução: Bodas de Atitude &amp; Transparência</span>
+          </div>
+          <h2>Desculpa de verdade, Gabbie 💜</h2>
+
+          <!-- EDITAR TEXTO AQUI: Personalize abaixo com as suas palavras exatas para a Gabbie -->
+          <p class="apology-text">
+            Gabbie, falando de coração aberto: eu sei que o que eu fiz feriu você e que isso foi uma quebra de confiança e uma traição aos seus olhos — <strong>e a sua dor é 100% válida</strong>. Tenho uma luta real pra vencer nisso, e você merece um homem inteiro e leal ao seu lado. Começamos nas <strong>"Bodas de Intenções"</strong>, mas hoje eu quero inaugurar com você as nossas <strong>"Bodas de Atitude"</strong>: menos promessa, 100% transparência e cuidado de verdade com o seu coração.
+          </p>
+          <!-- /EDITAR TEXTO AQUI -->
         </div>
 
-        <div class="cta-row">
-          <button class="btn btn-yes" id="yesBtn">Sim</button>
-          <button class="btn btn-no" id="noBtn" type="button">Não</button>
+        <div class="carousel-section">
+          <div class="carousel-header">
+            <span class="carousel-title">Seus Vale-Desculpas Oficiais</span>
+            <span class="carousel-hint">Toque para resgatar →</span>
+          </div>
+
+          <div class="vouchers-track" id="vouchers-track">
+            <article class="voucher-card" data-voucher-id="doce" data-voucher-label="🍫 Vale-Doce / Comida Favorita">
+              <div class="voucher-top">
+                <div class="voucher-emoji">🍫</div>
+                <span class="voucher-stamp">Toque p/ resgatar</span>
+              </div>
+              <h3 class="voucher-name">Vale-Doce / Comida Favorita</h3>
+              <p class="voucher-desc">Entrega imediata sem reclamações.</p>
+            </article>
+
+            <article class="voucher-card" data-voucher-id="cafune" data-voucher-label="💆‍♀️ Vale-Cafuné / Massagem">
+              <div class="voucher-top">
+                <div class="voucher-emoji">💆‍♀️</div>
+                <span class="voucher-stamp">Toque p/ resgatar</span>
+              </div>
+              <h3 class="voucher-name">Vale-Cafuné / Massagem</h3>
+              <p class="voucher-desc">Tempo ilimitado hoje.</p>
+            </article>
+
+            <article class="voucher-card" data-voucher-id="razao" data-voucher-label="🎟️ Vale-Razão Absoluta">
+              <div class="voucher-top">
+                <div class="voucher-emoji">🎟️</div>
+                <span class="voucher-stamp">Toque p/ resgatar</span>
+              </div>
+              <h3 class="voucher-name">Vale-Razão Absoluta</h3>
+              <p class="voucher-desc">Você ganha a próxima discussão automaticamente.</p>
+            </article>
+          </div>
+
+          <div class="carousel-dots" id="carousel-dots">
+            <span class="c-dot active"></span>
+            <span class="c-dot"></span>
+            <span class="c-dot"></span>
+          </div>
         </div>
-      </div>
 
-      <div class="result" id="resultBlock">
-        <div class="result-emoji">💍✨</div>
-        <h2 class="result-title">Você disse sim!</h2>
-        <p class="result-text">
-          E agora começa a parte mais linda da nossa história: eu, você, amor, risadas,
-          sonhos e um futuro que vamos construir juntos, com muita felicidade e carinho.
-        </p>
+        <button class="btn btn-primary" id="btn-to-final" type="button">
+          Ir para o Veredito Final →
+        </button>
+      </section>
 
-        <button class="btn whatsapp" id="whatsappBtn" type="button">Enviar mensagem no WhatsApp</button>
-      </div>
+      <!-- ETAPA 4: A DECISÃO FINAL -->
+      <section class="stage" id="stage-4" aria-label="Decisão Final">
+        <div class="glass-card final-card">
+          <!-- Estado de pergunta -->
+          <div id="decision-view">
+            <div class="final-emoji" id="final-emoji">🥺</div>
+            <h2 class="final-question">E aí, Gabbie, eu tô perdoado?</h2>
+            <p class="final-sub" id="final-sub">
+              Prometo honrar cada vale que você escolheu (e até os que não escolheu).
+            </p>
+
+            <div class="decision-actions">
+              <button class="btn btn-primary" id="btn-yes" type="button">
+                Sim, tá perdoado ❤️
+              </button>
+              <button class="btn btn-secondary" id="btn-no" type="button">
+                Ainda tô brava 😤
+              </button>
+            </div>
+          </div>
+
+          <!-- Estado final de celebração -->
+          <div class="celebration-view" id="celebration-view">
+            <div class="final-emoji">🥳💍</div>
+            <h2 class="final-question">Bodas de Atitude oficializadas! ✨</h2>
+            <p class="final-sub" style="margin-bottom: 4px;">
+              Obrigado por confiar em mim, Gabbie. Agora manda no WhatsApp pra eu já começar a pagar a dívida:
+            </p>
+
+            <div class="redeemed-summary">
+              <div class="redeemed-summary-title">Vales resgatados pela Gabbie</div>
+              <ul class="redeemed-list" id="redeemed-list"></ul>
+            </div>
+
+            <a
+              id="btn-whatsapp"
+              class="btn btn-whatsapp"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Confirmar Perdão no WhatsApp 💬
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
+  </main>
 
-    <script>
-      const contentBlock = document.getElementById('contentBlock');
-      const resultBlock = document.getElementById('resultBlock');
-      const yesBtn = document.getElementById('yesBtn');
-      const noBtn = document.getElementById('noBtn');
-      const whatsappBtn = document.getElementById('whatsappBtn');
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO RÁPIDA: TROQUE PELO SEU NÚMERO COM DDI + DDD (SOMENTE NÚMEROS)
+    // Exemplo Brasil (11): "5511999999999"
+    // =========================================================================
+    const WHATSAPP_NUMBER = "5511985843176";
 
-      const messages = [
-        'Ops, errou de botão! 😄',
-        'Caminho sem saída! 🚫',
-        'Nem tenta! 😌',
-        'Ainda não! 💕',
-        'Essa resposta não vale! ✨',
-        'Escolha a certa! 💍'
-      ];
+    (() => {
+      "use strict";
 
-      function randomBetween(min, max) {
-        return Math.random() * (max - min) + min;
-      }
-
-      function showFloatingMessage(text) {
-        const el = document.createElement('div');
-        el.className = 'floating';
-        el.textContent = text;
-        el.style.left = `${randomBetween(80, window.innerWidth - 80)}px`;
-        el.style.top = `${randomBetween(window.innerHeight * 0.28, window.innerHeight * 0.72)}px`;
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 1500);
-      }
-
-      function spawnLoveBurst() {
-        const emojis = ['💖', '💍', '✨', '🌹', '💕'];
-        for (let i = 0; i < 22; i++) {
-          const bubble = document.createElement('div');
-          bubble.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-          bubble.style.position = 'fixed';
-          bubble.style.left = `${Math.random() * window.innerWidth}px`;
-          bubble.style.top = '-20px';
-          bubble.style.fontSize = `${14 + Math.random() * 18}px`;
-          bubble.style.pointerEvents = 'none';
-          bubble.style.zIndex = '999';
-          bubble.style.filter = 'drop-shadow(0 6px 12px rgba(0,0,0,0.08))';
-          document.body.appendChild(bubble);
-
-          const duration = 2200 + Math.random() * 1200;
-          const dx = randomBetween(-120, 120);
-          const dy = window.innerHeight + 80;
-
-          bubble.animate(
-            [
-              { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-              { transform: `translate(${dx}px, ${dy}px) scale(0.8)`, opacity: 1 },
-              { transform: `translate(${dx * 1.1}px, ${dy + 50}px) scale(0.4)`, opacity: 0 }
-            ],
-            {
-              duration,
-              easing: 'cubic-bezier(0.16, 0.9, 0.24, 1)',
-              fill: 'forwards'
-            }
-          );
-
-          setTimeout(() => bubble.remove(), duration + 100);
+      /* =====================================================================
+       * 1. SINTETIZADOR DE ÁUDIO TÁTIL (WEB AUDIO API PURO, SEM ARQUIVOS)
+       * ===================================================================== */
+      class TactileAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
         }
-      }
 
-      function launchConfetti() {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        document.body.appendChild(canvas);
+        ensureContext() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
 
-        const colors = ['#f3c7d0', '#ec9bb2', '#d5ae72', '#f6e7b5', '#f9f0f0'];
-        const pieces = [];
+        toggleMute() {
+          this.muted = !this.muted;
+          if (!this.muted) {
+            this.playTap();
+          }
+          return this.muted;
+        }
 
-        for (let i = 0; i < 120; i++) {
-          pieces.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * -canvas.height,
-            w: 7 + Math.random() * 8,
-            h: 10 + Math.random() * 12,
-            vx: (Math.random() - 0.5) * 6,
-            vy: 3 + Math.random() * 4,
-            rot: Math.random() * 360,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            life: 1,
-            decay: 0.009 + Math.random() * 0.012
+        playTap() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.055);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+
+        playPop(progressRatio = 0.5) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const baseFreq = 420 + progressRatio * 340;
+
+          // Bolha principal
+          const osc1 = ctx.createOscillator();
+          const gain1 = ctx.createGain();
+          osc1.type = "triangle";
+          osc1.frequency.setValueAtTime(baseFreq, now);
+          osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.09);
+          gain1.gain.setValueAtTime(0.11, now);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc1.connect(gain1);
+          gain1.connect(ctx.destination);
+          osc1.start(now);
+          osc1.stop(now + 0.13);
+
+          // Brilho harmônico
+          const osc2 = ctx.createOscillator();
+          const gain2 = ctx.createGain();
+          osc2.type = "sine";
+          osc2.frequency.setValueAtTime(baseFreq * 2, now + 0.03);
+          gain2.gain.setValueAtTime(0.05, now + 0.03);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc2.connect(gain2);
+          gain2.connect(ctx.destination);
+          osc2.start(now + 0.03);
+          osc2.stop(now + 0.19);
+        }
+
+        playVoucher(redeemed) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = redeemed ? [587.33, 880] : [440, 349.23];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            const start = now + idx * 0.065;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.085, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.19);
           });
         }
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          let active = false;
+        playNoBump() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
 
-          for (const p of pieces) {
-            if (p.life > 0) {
-              active = true;
-              p.x += p.vx;
-              p.y += p.vy;
-              p.vy += 0.08;
-              p.rot += 6;
-              p.life -= p.decay;
+        playCelebrate() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          // Acorde quente (C5 - E5 - G5 - B5 - D6)
+          const chord = [523.25, 659.25, 783.99, 987.77, 1174.66];
+          chord.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = i % 2 === 0 ? "sine" : "triangle";
+            const t = now + i * 0.07;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.09, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.58);
+          });
+        }
+      }
 
-              ctx.save();
-              ctx.translate(p.x, p.y);
-              ctx.rotate((p.rot * Math.PI) / 180);
-              ctx.fillStyle = p.color;
-              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-              ctx.restore();
+      const audio = new TactileAudio();
+
+      /* =====================================================================
+       * 2. PARTÍCULAS SUTIS DE FUNDO (60FPS EM CANVAS RETINA)
+       * ===================================================================== */
+      const ambientCanvas = document.getElementById("ambient-canvas");
+      const ambientCtx = ambientCanvas.getContext("2d");
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let ambientDots = [];
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+
+        [ambientCanvas, confettiCanvas].forEach((canvas) => {
+          canvas.width = Math.floor(viewW * dpr);
+          canvas.height = Math.floor(viewH * dpr);
+          const ctx = canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+
+      function initAmbientDots() {
+        const count = 28;
+        ambientDots = Array.from({ length: count }, () => ({
+          x: Math.random() * viewW,
+          y: Math.random() * viewH,
+          r: 0.8 + Math.random() * 1.9,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -0.12 - Math.random() * 0.25,
+          alpha: 0.15 + Math.random() * 0.4,
+          hue: Math.random() > 0.5 ? "255, 182, 213" : "180, 165, 255",
+        }));
+      }
+
+      function tickAmbient() {
+        ambientCtx.clearRect(0, 0, viewW, viewH);
+        for (const p of ambientDots) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = viewH + 10;
+            p.x = Math.random() * viewW;
+          }
+          if (p.x < -10) p.x = viewW + 10;
+          if (p.x > viewW + 10) p.x = -10;
+
+          ambientCtx.beginPath();
+          ambientCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ambientCtx.fillStyle = `rgba(${p.hue}, ${p.alpha})`;
+          ambientCtx.fill();
+        }
+        requestAnimationFrame(tickAmbient);
+      }
+
+      /* =====================================================================
+       * 3. CONTROLE DE NAVEGAÇÃO ENTRE AS 4 ETAPAS
+       * ===================================================================== */
+      let currentStep = 1;
+      const stepDots = document.querySelectorAll("[data-step-dot]");
+
+      function goToStep(nextStep) {
+        if (nextStep === currentStep) return;
+        const currentEl = document.getElementById(`stage-${currentStep}`);
+        const nextEl = document.getElementById(`stage-${nextStep}`);
+        if (!currentEl || !nextEl) return;
+
+        currentEl.classList.remove("active");
+        currentEl.classList.add("exit-up");
+        nextEl.classList.remove("exit-up");
+        nextEl.classList.add("active");
+
+        currentStep = nextStep;
+        stepDots.forEach((dot) => {
+          const s = Number(dot.dataset.stepDot);
+          dot.classList.toggle("active", s === currentStep);
+          dot.classList.toggle("done", s < currentStep);
+        });
+
+        if (nextStep === 2) {
+          startMinigame();
+        } else {
+          stopMinigame();
+        }
+      }
+
+      // Botão de áudio
+      const soundBtn = document.getElementById("sound-toggle");
+      const iconSoundOn = document.getElementById("icon-sound-on");
+      const iconSoundOff = document.getElementById("icon-sound-off");
+
+      soundBtn.addEventListener("click", () => {
+        const isMuted = audio.toggleMute();
+        soundBtn.classList.toggle("muted", isMuted);
+        iconSoundOn.classList.toggle("hidden", isMuted);
+        iconSoundOff.classList.toggle("hidden", !isMuted);
+      });
+
+      // Botão Etapa 1 -> Etapa 2
+      document.getElementById("btn-start").addEventListener("click", () => {
+        audio.playTap();
+        goToStep(2);
+      });
+
+      /* =====================================================================
+       * 4. ETAPA 2: MINIGAME "NÍVEL DE BOA VONTADE DA GABBIE"
+       * ===================================================================== */
+      const arena = document.getElementById("game-arena");
+      const progressFill = document.getElementById("progress-fill");
+      const gamePercentEl = document.getElementById("game-percent");
+      const gameHintEl = document.getElementById("game-hint");
+      const watermarkEl = document.getElementById("arena-watermark");
+
+      const CLOUD_VARIANTS = [
+        { icon: "🌩️", tag: "mancada" },
+        { icon: "🌧️", tag: "lerdo" },
+        { icon: "🫠", tag: "vacilo" },
+        { icon: "⚡", tag: "teimosia" },
+        { icon: "💨", tag: "desatenção" },
+      ];
+
+      const GAME_PHRASES = [
+        { text: "Culpa 100% assumida", points: 10 },
+        { text: "Sem desculpinhas dessa vez", points: 15 },
+        { text: "Sua dor é totalmente válida", points: 20 },
+        { text: "Prometo transparência de verdade", points: 25 },
+        { text: "Foco total em cuidar de você", points: 15 },
+        { text: "Troco intenção por atitude", points: 15 },
+      ];
+
+      let gameActive = false;
+      let gameProgress = 0;
+      let phraseIndex = 0;
+      let clouds = [];
+      let gameRafId = null;
+
+      function startMinigame() {
+        if (gameActive) return;
+        gameActive = true;
+        gameProgress = 0;
+        phraseIndex = 0;
+        updateProgressUI(0);
+        watermarkEl.style.opacity = "0.48";
+
+        // Limpa nuvens anteriores
+        clouds.forEach((c) => c.el.remove());
+        clouds = [];
+
+        for (let i = 0; i < 4; i++) {
+          spawnCloud(i * 120);
+        }
+
+        let lastTime = performance.now();
+        function loop(now) {
+          if (!gameActive) return;
+          const dt = Math.min((now - lastTime) / 16.67, 2.5);
+          lastTime = now;
+
+          const rect = arena.getBoundingClientRect();
+          const pad = 42;
+          const maxX = Math.max(rect.width - pad, pad + 10);
+          const maxY = Math.max(rect.height - pad, pad + 10);
+
+          for (const c of clouds) {
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.phase += 0.045 * dt;
+
+            if (c.x < pad) {
+              c.x = pad;
+              c.vx = Math.abs(c.vx);
+            } else if (c.x > maxX) {
+              c.x = maxX;
+              c.vx = -Math.abs(c.vx);
             }
+
+            if (c.y < pad) {
+              c.y = pad;
+              c.vy = Math.abs(c.vy);
+            } else if (c.y > maxY) {
+              c.y = maxY;
+              c.vy = -Math.abs(c.vy);
+            }
+
+            const wobbleY = Math.sin(c.phase) * 4;
+            const scale = c.popping ? 1.25 : 1;
+            c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${(c.y + wobbleY).toFixed(1)}px, 0) scale(${scale})`;
           }
 
-          if (active) {
-            requestAnimationFrame(draw);
+          gameRafId = requestAnimationFrame(loop);
+        }
+        gameRafId = requestAnimationFrame(loop);
+      }
+
+      function stopMinigame() {
+        gameActive = false;
+        if (gameRafId) {
+          cancelAnimationFrame(gameRafId);
+          gameRafId = null;
+        }
+      }
+
+      function spawnCloud(delayMs = 0) {
+        const create = () => {
+          if (!gameActive || gameProgress >= 100) return;
+          const rect = arena.getBoundingClientRect();
+          const pad = 48;
+          const w = Math.max(rect.width - pad * 2, 60);
+          const h = Math.max(rect.height - pad * 2, 60);
+
+          const variant = CLOUD_VARIANTS[Math.floor(Math.random() * CLOUD_VARIANTS.length)];
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "cloud-target";
+          el.setAttribute("aria-label", `Estourar ${variant.tag}`);
+          el.innerHTML = `
+            <span class="cloud-icon">${variant.icon}</span>
+            <span class="cloud-tag">${variant.tag}</span>
+          `;
+
+          const cloud = {
+            el,
+            x: pad + Math.random() * w,
+            y: pad + Math.random() * h,
+            vx: (Math.random() > 0.5 ? 1 : -1) * (0.75 + Math.random() * 0.9),
+            vy: (Math.random() > 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.85),
+            phase: Math.random() * Math.PI * 2,
+            popping: false,
+          };
+
+          el.style.transform = `translate3d(${cloud.x}px, ${cloud.y}px, 0)`;
+          el.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handleCloudTap(cloud);
+          });
+
+          arena.appendChild(el);
+          clouds.push(cloud);
+        };
+
+        if (delayMs > 0) {
+          setTimeout(create, delayMs);
+        } else {
+          create();
+        }
+      }
+
+      function handleCloudTap(cloud) {
+        if (!gameActive || cloud.popping || gameProgress >= 100) return;
+        cloud.popping = true;
+        watermarkEl.style.opacity = "0.14";
+
+        const phrase = GAME_PHRASES[phraseIndex % GAME_PHRASES.length];
+        phraseIndex += 1;
+
+        const nextProgress = Math.min(100, gameProgress + phrase.points);
+        const actualGain = nextProgress - gameProgress;
+        gameProgress = nextProgress;
+
+        audio.playPop(gameProgress / 100);
+        updateProgressUI(gameProgress);
+        spawnBurstParticles(cloud.x, cloud.y);
+        spawnFloatingToast(cloud.x, cloud.y, `${phrase.text} +${actualGain}%`);
+
+        cloud.el.style.opacity = "0";
+        setTimeout(() => {
+          cloud.el.remove();
+          clouds = clouds.filter((c) => c !== cloud);
+        }, 160);
+
+        if (gameProgress >= 100) {
+          gameHintEl.textContent = "100% desarmada! Preparando seu pedido oficial... 💖";
+          // Limpa nuvens restantes com charme
+          clouds.forEach((c) => {
+            if (!c.popping) {
+              c.popping = true;
+              spawnBurstParticles(c.x, c.y);
+              c.el.style.opacity = "0";
+              setTimeout(() => c.el.remove(), 180);
+            }
+          });
+          setTimeout(() => {
+            audio.playCelebrate();
+            goToStep(3);
+          }, 950);
+        } else {
+          spawnCloud(240);
+        }
+      }
+
+      function updateProgressUI(value) {
+        gamePercentEl.textContent = `${value}%`;
+        progressFill.style.transform = `scaleX(${value / 100})`;
+      }
+
+      function spawnBurstParticles(x, y) {
+        const glyphs = ["💖", "✨", "⭐", "🩷", "💫"];
+        for (let i = 0; i < 6; i++) {
+          const p = document.createElement("span");
+          p.className = "pop-particle";
+          p.textContent = glyphs[i % glyphs.length];
+          const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+          const dist = 34 + Math.random() * 34;
+          const ex = x + Math.cos(angle) * dist;
+          const ey = y + Math.sin(angle) * dist;
+          p.style.setProperty("--sx", `${x - 9}px`);
+          p.style.setProperty("--sy", `${y - 9}px`);
+          p.style.setProperty("--ex", `${ex - 9}px`);
+          p.style.setProperty("--ey", `${ey - 9}px`);
+          p.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 90)}deg`);
+          arena.appendChild(p);
+          setTimeout(() => p.remove(), 760);
+        }
+      }
+
+      function spawnFloatingToast(x, y, text) {
+        const rect = arena.getBoundingClientRect();
+        const toast = document.createElement("div");
+        toast.className = "float-toast";
+        toast.textContent = text;
+        arena.appendChild(toast);
+
+        const toastW = toast.offsetWidth || 180;
+        const clampedX = Math.max(12, Math.min(rect.width - toastW - 12, x - toastW / 2));
+        const clampedY = Math.max(44, Math.min(rect.height - 40, y - 24));
+
+        toast.style.setProperty("--tx", `${clampedX}px`);
+        toast.style.setProperty("--ty", `${clampedY}px`);
+        setTimeout(() => toast.remove(), 1260);
+      }
+
+      /* =====================================================================
+       * 5. ETAPA 3: CARROSSEL DE VALE-DESCULPAS
+       * ===================================================================== */
+      const vouchersTrack = document.getElementById("vouchers-track");
+      const voucherCards = Array.from(document.querySelectorAll(".voucher-card"));
+      const carouselDots = Array.from(document.querySelectorAll(".c-dot"));
+      const redeemedVouchers = new Set();
+
+      voucherCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.dataset.voucherId;
+          const stamp = card.querySelector(".voucher-stamp");
+          const isNowRedeemed = !redeemedVouchers.has(id);
+
+          if (isNowRedeemed) {
+            redeemedVouchers.add(id);
+            card.classList.add("redeemed");
+            stamp.textContent = "Resgatado ✓";
           } else {
-            canvas.remove();
+            redeemedVouchers.delete(id);
+            card.classList.remove("redeemed");
+            stamp.textContent = "Toque p/ resgatar";
+          }
+
+          audio.playVoucher(isNowRedeemed);
+        });
+      });
+
+      // Atualiza indicador de bolinhas ao deslizar o carrossel
+      vouchersTrack.addEventListener(
+        "scroll",
+        () => {
+          const trackCenter = vouchersTrack.scrollLeft + vouchersTrack.clientWidth / 2;
+          let activeIdx = 0;
+          let bestDist = Infinity;
+          voucherCards.forEach((card, idx) => {
+            const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+            const dist = Math.abs(trackCenter - cardCenter);
+            if (dist < bestDist) {
+              bestDist = dist;
+              activeIdx = idx;
+            }
+          });
+          carouselDots.forEach((dot, idx) => dot.classList.toggle("active", idx === activeIdx));
+        },
+        { passive: true }
+      );
+
+      document.getElementById("btn-to-final").addEventListener("click", () => {
+        audio.playTap();
+        goToStep(4);
+      });
+
+      /* =====================================================================
+       * 6. ETAPA 4: DECISÃO FINAL + CONFETES + WHATSAPP
+       * ===================================================================== */
+      const btnYes = document.getElementById("btn-yes");
+      const btnNo = document.getElementById("btn-no");
+      const finalEmoji = document.getElementById("final-emoji");
+      const finalSub = document.getElementById("final-sub");
+      const decisionView = document.getElementById("decision-view");
+      const celebrationView = document.getElementById("celebration-view");
+      const redeemedListEl = document.getElementById("redeemed-list");
+      const btnWhatsapp = document.getElementById("btn-whatsapp");
+
+      const NO_REACTIONS = [
+        { btn: "Tem certeza?", emoji: "🥹", sub: "Olha bem pra minha carinha de arrependido..." },
+        { btn: "Pensa bem...", emoji: "😿", sub: "Prometo que aprendi a lição de verdade!" },
+        { btn: "Olha o vale-chocolate...", emoji: "🍫", sub: "Tem entrega imediata sem reclamações, hein!" },
+        { btn: "Vai resistir ao cafuné?", emoji: "💆‍♀️", sub: "Tempo ilimitado hoje, pensa com carinho..." },
+        { btn: "Erro 404: Botão 'Não' indisponível", emoji: "😌", sub: "O sistema detectou que só sobrou o 'Sim' agora ❤️" },
+      ];
+
+      let noTapCount = 0;
+
+      btnNo.addEventListener("click", () => {
+        audio.playNoBump();
+        const step = NO_REACTIONS[Math.min(noTapCount, NO_REACTIONS.length - 1)];
+        noTapCount += 1;
+
+        btnNo.textContent = step.btn;
+        finalEmoji.textContent = step.emoji;
+        finalSub.textContent = step.sub;
+
+        // Botão "Não" encolhe e "Sim" cresce suavemente
+        const noScale = Math.max(0.68, 1 - noTapCount * 0.075);
+        const yesScale = Math.min(1.22, 1 + noTapCount * 0.055);
+        const yesExtraPad = Math.min(10, noTapCount * 2);
+
+        btnNo.style.transform = `scale(${noScale})`;
+        btnYes.style.transform = `scale(${yesScale})`;
+        btnYes.style.paddingTop = `${16 + yesExtraPad}px`;
+        btnYes.style.paddingBottom = `${16 + yesExtraPad}px`;
+        btnYes.style.boxShadow = "0 16px 42px rgba(255, 107, 157, 0.5)";
+
+        if (noTapCount >= NO_REACTIONS.length) {
+          setTimeout(() => {
+            btnNo.classList.add("vanished");
+            btnYes.style.transform = "scale(1.06)";
+          }, 950);
+        }
+      });
+
+      btnYes.addEventListener("click", () => {
+        audio.playCelebrate();
+        launchConfetti();
+        showCelebrationScreen();
+      });
+
+      function showCelebrationScreen() {
+        const chosenLabels = voucherCards
+          .filter((card) => redeemedVouchers.has(card.dataset.voucherId))
+          .map((card) => card.dataset.voucherLabel);
+
+        redeemedListEl.innerHTML = "";
+        if (chosenLabels.length > 0) {
+          chosenLabels.forEach((label) => {
+            const li = document.createElement("li");
+            li.textContent = `✓ ${label}`;
+            redeemedListEl.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.textContent = "✨ Todos os vales em aberto (você escolhe a hora!)";
+          redeemedListEl.appendChild(li);
+        }
+
+        const valesTexto =
+          chosenLabels.length > 0
+            ? `\n\nE já deixei resgatado aqui:\n${chosenLabels.map((v) => `• ${v}`).join("\n")}`
+            : "\n\nVou guardar meus vales pra cobrar depois 👀✨";
+
+        const whatsappMessage =
+          `Oi! Passei na sua missão e decidi oficializar nossas "Bodas de Atitude" — você tá perdoado, mas sem vacilos comigo ❤️🥺${valesTexto}`;
+
+        const cleanPhone = WHATSAPP_NUMBER.replace(/\D/g, "");
+        btnWhatsapp.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(whatsappMessage)}`;
+
+        decisionView.classList.add("hidden");
+        celebrationView.classList.add("visible");
+      }
+
+      /* =====================================================================
+       * 7. EXPLOSÃO DE CONFETES 60FPS EM HTML5 <CANVAS>
+       * ===================================================================== */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiRunning = false;
+
+      function launchConfetti() {
+        const colors = ["#ff6b9d", "#ffd166", "#9d7bff", "#4ade80", "#60a5fa", "#ffffff"];
+        const total = 110;
+        const originX = viewW / 2;
+        const originY = viewH * 0.56;
+
+        confettiPieces = Array.from({ length: total }, () => {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+          const speed = 5 + Math.random() * 11;
+          return {
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.22,
+            alpha: 1,
+          };
+        });
+
+        if (!confettiRunning) {
+          confettiRunning = true;
+          requestAnimationFrame(tickConfetti);
+        }
+      }
+
+      function tickConfetti() {
+        confettiCtx.clearRect(0, 0, viewW, viewH);
+        let alive = 0;
+
+        for (const c of confettiPieces) {
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.24; // gravidade suave
+          c.vx *= 0.99;
+          c.rot += c.vRot;
+          if (c.y > viewH * 0.85) {
+            c.alpha -= 0.025;
+          }
+
+          if (c.alpha > 0.02 && c.y < viewH + 40) {
+            alive += 1;
+            confettiCtx.save();
+            confettiCtx.globalAlpha = Math.max(0, c.alpha);
+            confettiCtx.translate(c.x, c.y);
+            confettiCtx.rotate(c.rot);
+            confettiCtx.fillStyle = c.color;
+            confettiCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+            confettiCtx.restore();
           }
         }
 
-        draw();
-      }
-
-      function moveNoButton() {
-        const maxX = window.innerWidth - 150;
-        const maxY = window.innerHeight - 120;
-        const x = randomBetween(28, Math.max(30, maxX));
-        const y = randomBetween(110, Math.max(130, maxY));
-
-        noBtn.style.position = 'fixed';
-        noBtn.style.left = `${x}px`;
-        noBtn.style.top = `${y}px`;
-        noBtn.style.transform = 'translate(0, 0)';
-
-        showFloatingMessage(messages[Math.floor(Math.random() * messages.length)]);
-      }
-
-      noBtn.addEventListener('mouseenter', moveNoButton);
-      noBtn.addEventListener('click', (event) => {
-        event.preventDefault();
-        moveNoButton();
-      });
-
-      noBtn.addEventListener('touchstart', (event) => {
-        event.preventDefault();
-        moveNoButton();
-      }, { passive: false });
-
-      yesBtn.addEventListener('click', () => {
-        contentBlock.style.display = 'none';
-        resultBlock.classList.add('show');
-        spawnLoveBurst();
-        launchConfetti();
-      });
-
-      whatsappBtn.addEventListener('click', () => {
-        const numero = '5511985843176';
-        const mensagem = encodeURIComponent('Gabriella, você disse sim! 💍💖 Vamos viver um futuro lindo juntos!');
-        window.location.href = `https://wa.me/${numero}?text=${mensagem}`;
-      });
-
-      window.addEventListener('resize', () => {
-        if (contentBlock.style.display !== 'none') {
-          noBtn.style.position = 'absolute';
-          noBtn.style.left = '50%';
-          noBtn.style.top = '50%';
-          noBtn.style.transform = 'translate(-50%, -50%)';
+        if (alive > 0) {
+          requestAnimationFrame(tickConfetti);
+        } else {
+          confettiRunning = false;
+          confettiCtx.clearRect(0, 0, viewW, viewH);
         }
-      });
-    </script>
-  </body>
+      }
+
+      // Inicialização
+      resizeCanvases();
+      initAmbientDots();
+      requestAnimationFrame(tickAmbient);
+      window.addEventListener("resize", resizeCanvases, { passive: true });
+    })();
+  </script>
+</body>
 </html>
